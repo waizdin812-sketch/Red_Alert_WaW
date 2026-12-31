@@ -91,6 +91,7 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
             release()
             raise
         _active[root] = process
+    focus_stop = threading.Event()
     def wait_for_exit():
         try:
             code = process.wait()
@@ -100,12 +101,13 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
                 time.sleep(0.5)
             logging.info('[GameLaunch] game process exited root=%s', root)
         finally:
+            focus_stop.set()
             release()
             with _lock:
                 _active.pop(root, None)
     threading.Thread(target=wait_for_exit, name='GameLaunchWait', daemon=True).start()
     from launcher_lib.core.game_focus import trace_game_focus
-    trace_game_focus(root)
+    trace_game_focus(root, stop=focus_stop)
     return process
 
 

@@ -10,6 +10,8 @@ NAME='ai_trigger_modify'
 SECTION_NAME=b'.aitrig'
 MARKER=b'WAW_AI_TRIGGER_MODIFY_V2\0'
 HOOKS = {
+    0x45032D: ('factory_hook', bytes.fromhex('e84eba0a00')),
+    0x702E4E: ('loss_hook', bytes.fromhex('8a889f0c0000')),
     0x7360C0: ('hook', bytes.fromhex('83ec2053555657')),
     0x51BAB0: ('infantry_hook', bytes.fromhex('83ec0c55568bf1')),
     0x6FCDB0: ('unit_target_hook', bytes.fromhex('83ec0c5356')),
@@ -19,6 +21,8 @@ HOOKS = {
 }
 # Guard both native continuations and their register/stack contracts.
 CONTEXT = {
+    0x450332: bytes.fromhex('8bf83bfb0f848e000000'),
+    0x702E54: bytes.fromhex('84c90f859c03000085ff'),
     0x6EB7BD: bytes.fromhex(
         'ff92740200008b066a006a018bceff90e80100008b166a008bceff92c8030000'
         '8b066a016a008bceff90800400008b86b40200008b4f403bc1740f85c0750b'

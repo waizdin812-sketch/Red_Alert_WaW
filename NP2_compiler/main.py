@@ -25,7 +25,7 @@ BUG_FIX_PATCHES = frozenset({
     'fix_invisible', 'ai_trigger_modify', 'ai_ignore_neutral',
     'ai_superweapon_targeting', 'stale_ai_candidate_guard',
     'psychic_sensor_line_guard', 'tesla_transport', 'animation_repair',
-    'temporal_legionnaire_ie',
+    'temporal_legionnaire_ie', 'temporal_target_guard',
     'aa_underground_target',
     'bunker_undeploy_eject', 'strafe_retarget',
 })
@@ -81,7 +81,7 @@ class CompilerWindow(QMainWindow):
         self.profiles.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.settings = QSettings('RedAlertWaW', 'NP2Compiler')
         self.samples = {}
-        for sample, title in zip(SAMPLES, ('基础镜像', '历史样本', '历史样本', '修复前', '高分辨率修复版', '国旗与出厂保护版')):
+        for sample, title in zip(SAMPLES, ('基础镜像', '历史样本', '历史样本', '修复前', '高分辨率修复版', '国旗与出厂保护版', '阵营徽标与国旗版', '盟军联合进攻版', '防空支援版', '射程控制版', '基地回防版', '时空目标修复版', '载员回防版')):
             self.add_profile(sample, title)
         for digest in self.settings.value('imports', [], type=list):
             record = self.settings.value('sample/' + digest, [], type=list)

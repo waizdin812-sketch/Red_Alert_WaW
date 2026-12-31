@@ -15,9 +15,9 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / 'patch'
 SOURCE = PATCH / 'ai_trigger_modify.c'
-DATA = ('stats', 'regroup_stats', 'target_stats', 'kite_stats', 'jam_stats',
+DATA = ('defense_stats', 'stats', 'regroup_stats', 'target_stats', 'kite_stats', 'jam_stats',
         'combat_stats', 'jam_enabled', 'strategy_stats', 'order_stats', 'audit')
-FUNCTIONS = ('hook', 'infantry_hook', 'weight_hook', 'unit_target_hook',
+FUNCTIONS = ('factory_hook', 'loss_hook', 'hook', 'infantry_hook', 'weight_hook', 'unit_target_hook',
              'infantry_target_hook', 'team_route_hook')
 EXPORTS = FUNCTIONS + DATA
 BASE = 0x10000000

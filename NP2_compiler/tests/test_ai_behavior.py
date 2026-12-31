@@ -666,3 +666,72 @@ def test_factory_move_without_destination_remains_native_until_untethered():
     for frame in (416, 480, 544):
         f.tick(frame)
     assert f.read(f.me+0xAC) == 15
+
+
+def test_reissued_advance_cannot_push_a_firing_unit_through_range():
+    f=Field(9,5)
+    f.place(f.first,59,50)
+    for frame in range(160,336,4):
+        f.write(f.me+0x5A4,f.first)
+        f.tick(frame)
+        assert f.read(f.me+0x5A4)==0
+        assert f.read(f.me+0x2B4)==f.first
+    assert f.counter('kite_stats',2)==0
+
+
+def test_keep_standoff_before_shorter_gun_reaches_us():
+    for distance in (6,7):
+        f=Field(9,5)
+        f.place(f.first,50+distance,50)
+        for frame in range(160,176,4):
+            f.tick(frame)
+        assert f.counter('kite_stats',2)==1
+        dest=f.read(f.me+0x5A4)
+        assert dest in f.cells.values()
+        x,y=f.read(dest+4),f.read(dest+8)
+        assert (8*256)**2 <= ((50+distance)*256-x)**2+(50*256-y)**2 < (9*256)**2
+
+
+def test_salvo_finishes_before_kiting_and_no_room_means_fire():
+    for free in (True, False):
+        f=Field(9,5,passable=free)
+        f.place(f.first,55,50)
+        f.write(f.me+0x3B8,1)
+        f.tick(160)
+        assert f.read(f.me+0x2B4)==f.first
+        assert f.counter('kite_stats',2)==0
+        f.write(f.me+0x3B8,0)
+        f.tick(164)
+        assert f.counter('kite_stats',2)==int(free)
+        if not free:
+            assert f.read(f.me+0x2B4)==f.first
+
+
+def test_reloading_long_gun_has_time_to_finish_turning():
+    f=Field(10,5)
+    f.place(f.first,58,50)
+    f.write(f.me+0x2EC,159)
+    f.write(f.me+0x2F4,80)
+    f.tick(160)
+    assert f.counter('kite_stats',2)==1
+    f.tick(200)
+    assert f.read(f.me+0xAC)==2
+    f.place(f.me,48,50)
+    f.tick(204)
+    assert f.read(f.me+0x2B4)==f.first
+    assert not f.read(f.me+0x5A4)
+
+
+def test_ready_long_gun_gets_a_shot_instead_of_retreat_loop():
+    f=Field(10,6)
+    f.place(f.first,56,50)
+    f.write(f.me+0x2EC,80)
+    f.write(f.me+0x2F4,80)
+    for frame in range(160,200,4):
+        f.tick(frame)
+        assert f.read(f.me+0x2B4)==f.first
+        assert not f.read(f.me+0x5A4)
+    f.write(f.me+0x2EC,199)
+    f.tick(200)
+    assert f.counter('kite_stats',2)==1
+    assert f.read(f.me+0x5A4) in f.cells.values()

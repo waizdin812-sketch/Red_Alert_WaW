@@ -31,7 +31,7 @@ class Front(Field):
 
     def add(self, at, vt, owner, x, y):
         i = self.read(0xA8EC88)
-        self.write(0x200B000+i*4, at)
+        self.write(self.read(0xA8EC7C)+i*4, at)
         self.write(0xA8EC88, i+1)
         self.write(at, vt)
         self.write(at+0x90, 1)
@@ -120,4 +120,157 @@ def test_danger_is_shared_by_location_and_decays_by_game_frame():
     f.write(f.me+0x10,576)
     f.tick(5008)
     assert f.counter('strategy_stats',15)==1
+    assert f.read(f.me+0x2B4)==f.first
+
+
+def test_ally_under_assault_without_combat_units_gets_help():
+    f = Front()
+    f.place(f.first, 50, 87)
+    f.place(f.second, 58, 88)
+    third = 0x2033000
+    f.add(third, f.virtual, f.enemy, 57, 88)
+    f.range[third] = 5*256
+    # Another guard can stay home.
+    f.add(f.scout, f.unit_vt, f.owner, 50, 47)
+    f.range[f.scout] = 9*256
+    f.write(f.scout+0xAC, 5)
+    f.tick(160)
+    assert f.counter('strategy_stats',32) == 1
+    assert f.read(f.me+0x2B4)==f.first
+    assert f.read(f.scout+0x2B4)==0
+    f.place(f.me, 50, 81)
+    f.tick(164)
+    assert f.counter('strategy_stats',33) == 1
+    # Human-controlled allies no longer issue AI requests.
+    f.write(f.ally+0x1ec, 1)
+    f.tick(224)
+    f.tick(240)  # finish the current kiting step
+    assert f.read(f.me+0x2B4)==0
+
+
+def test_non_aa_breaks_ground_lock_under_jumpjet():
+    f = Field()
+    f.airborne.add(f.second)
+    f.place(f.second, 50, 51)
+    f.write(0x2007000+0x2A4, 0x0100)
+    f.tick(160)
+    assert f.counter('strategy_stats',30)==1
+    assert f.read(f.me+0xAC)==2
+    assert not f.read(f.me+0x2B4)
+    dest=f.read(f.me+0x5A4)
+    assert f.read(dest+8)<51*256
+    f.tick(164)
+    assert f.read(f.me+0x5A4)==dest
+    f.write(f.second+0x6C,0)
+    f.tick(176)
+    assert f.read(f.me+0x2B4)==f.first
+    assert f.counter('strategy_stats',31)==1
+
+
+def test_idle_ground_guard_evades_and_blocked_guard_does_not_lose_orders():
+    for free in (True,False):
+        f=Field(passable=free)
+        f.airborne.add(f.second)
+        f.place(f.second,50,50)
+        f.write(0x2007000+0x2A4,0x0100)
+        if free:
+            f.write(f.me+0xAC,5)
+            f.write(f.me+0x2B4,0)
+            f.write(f.me+0x5A4,0)
+        f.tick(160)
+        assert f.counter('strategy_stats',30)==int(free)
+        if not free:
+            assert f.read(f.me+0x2B4)==f.first
+
+def wave_field(ally_count):
+    f=Front()
+    f.vm.mem_map(0x2100000,0x80000)
+    # Expand the vector without overlapping the native house array.
+    for j in range(7):
+        f.write(0x2170000+4*j, f.read(0x200b000+4*j))
+    f.write(0xa8ec7c,0x2170000)
+    f.place(f.first,150,150)
+    f.place(f.second,151,150)
+    f.write(f.me+0x6c,0)
+    for off,pop,fn in [(0x84,0,f.type_for),(0x54,0,lambda obj:0),
+                       (0x324,1,lambda obj,out:1),(0x2e4,1,lambda obj,target:0),(0x3f8,1,lambda obj,slot:0)]:
+        f.virtual_call(f.building_vt,off,pop,fn)
+    goal=0x2160000
+    groups=[]
+    for side,h in enumerate([f.owner,f.ally]):
+        units=[]
+        for i in range(18 if not side else ally_count):
+            at=0x2100000+side*0x20000+i*4096
+            f.add(at,f.unit_vt,h,50+i%6,50+side*38+i//6)
+            f.write(at+0x10,800+side*256+i*16)
+            f.write(at+0xac,5)
+            f.range[at]=9*256
+            units.append(at)
+        groups.append(units)
+    f.add(goal,f.building_vt,f.enemy,105,68)
+    f.range[goal]=1
+    for t in (640,704,768,784):
+        for units in groups:
+            for at in units:
+                f.me=at
+                f.tick(t)
+    return f,groups,goal
+
+
+def test_two_armies_launch_one_wave_and_leave_guards():
+    f,groups,goal=wave_field(16)
+    assert f.counter('strategy_stats',35)==1
+    for units in groups:
+        assert [f.read(at+0x2b4) for at in units] == [0,0]+[goal]*(len(units)-2)
+
+
+def test_no_solo_wave_if_partner_cannot_muster():
+    f,groups,goal=wave_field(11)
+    assert f.counter('strategy_stats',35)==0
+    assert all(f.read(at+0x2b4)!=goal for units in groups for at in units)
+
+def test_three_failed_air_moves_resume_ground_and_call_spare_aa():
+    f=Front()
+    f.write(f.me+0xAC,1)
+    f.write(f.me+0x2B4,f.first)
+    f.airborne.add(f.second)
+    f.place(f.second,50,51)
+    f.write(0x2007000+0x2A4,0x0100)
+    f.add(f.scout, f.unit_vt, f.owner, 54, 51)
+    f.range[f.scout]=7*256
+    f.write(f.scout+0xAC,5)
+    for frame in range(160,305,4):
+        if frame==164:
+            f.write(f.me+0x2B4,f.first)
+            f.write(f.me+0x5A4,0)
+        f.tick(frame)
+        if frame<304:
+            assert not f.counter('strategy_stats',40)
+    assert f.counter('strategy_stats',30)==3
+    assert f.counter('strategy_stats',40)==1
+    assert f.counter('strategy_stats',41)==1
+    assert f.read(f.me+0x2B4)==f.first
+    assert f.read(f.scout+0x2B4)==f.second
+    for frame in range(308,600,4):
+        f.tick(frame)
+    assert f.counter('strategy_stats',30)==3
+
+
+def test_aa_outside_current_range_does_not_run():
+    f=Field(reach=4,enemy_reach=8)
+    f.airborne.add(f.second)
+    f.place(f.second,50,56)
+    f.tick(160)
+    assert not f.counter('strategy_stats',30)
+
+
+def test_blocked_air_escape_without_support_keeps_target():
+    f=Field(passable=False)
+    f.airborne.add(f.second)
+    f.place(f.second,50,51)
+    f.write(0x2007000+0x2A4,0x0100)
+    for frame in range(160,228,4):
+        f.tick(frame)
+    assert f.counter('strategy_stats',40)==1
+    assert not f.counter('strategy_stats',41)
     assert f.read(f.me+0x2B4)==f.first

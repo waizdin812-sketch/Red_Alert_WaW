@@ -35,9 +35,12 @@ def test_profiles_and_custom_import(tmp_path):
     for version, digest, exact, legacy in SAMPLES:
         assert set(exact.split()).isdisjoint(legacy.split())
         assert set(exact.split()+legacy.split()) <= PATCHES.keys()
-    before, after, latest = [set((cur+' '+old).split()) for _, _, cur, old in SAMPLES[-3:]]
+    before, after, latest = [set((cur+' '+old).split()) for _, _, cur, old in SAMPLES[3:6]]
     assert after == before | {'sidebar_rows'}
     assert latest == after | {'observer_flags'}
+    assert latest == set(SAMPLES[-3][2].split())
+    assert SAMPLES[-2][2] == SAMPLES[-1][2]
+    assert latest | {'temporal_target_guard'} == set(SAMPLES[-1][2].split())
     path = tmp_path / 'gamemd-5092.exe'
     export_game(release_image(), path, '5093', ['sidebar_rows'])
     version, _, exact, _ = inspect_image(path)

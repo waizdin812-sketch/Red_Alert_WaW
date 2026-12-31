@@ -1,0 +1,417 @@
+[
+  {
+    "case": "multi2",
+    "start_utc": "2026-12-31T05:29:13.6764079Z",
+    "last_event_utc": "2026-12-31T05:29:28.2158195Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x278d35b8",
+          "0x278f07f8",
+          "0x278f2418",
+          "0x278f33a0",
+          "0x278f4fc0",
+          "0x278f64d8"
+        ],
+        "count": 4
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x27fe8410",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 148,
+        "state": "gone",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "gone"
+      }
+    ]
+  },
+  {
+    "case": "unloadboard1",
+    "start_utc": "2026-12-31T05:29:51.6971479Z",
+    "last_event_utc": "2026-12-31T05:30:02.6055539Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x274d62e0",
+          "0x274f1d10",
+          "0x274f2418"
+        ],
+        "count": 1
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 100,
+        "count": 1
+      },
+      {
+        "f": 108,
+        "unload": true
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x17ff5010",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 111,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 150,
+        "count": 0
+      },
+      {
+        "f": 200,
+        "count": 0
+      },
+      {
+        "f": 230,
+        "state": "0x7f5180",
+        "temp": "0x17ff5010",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 235,
+        "boarding": true
+      },
+      {
+        "f": 236,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 250,
+        "count": 1
+      },
+      {
+        "f": 300,
+        "count": 1
+      },
+      {
+        "f": 350,
+        "count": 1
+      },
+      {
+        "f": 352,
+        "state": "0x7f5180",
+        "temp": "0x17ff5010",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 400,
+        "count": 1
+      },
+      {
+        "f": 450,
+        "count": 1
+      },
+      {
+        "f": 500,
+        "count": 1
+      },
+      {
+        "f": 509,
+        "state": "gone",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 550,
+        "count": 1
+      },
+      {
+        "f": 600,
+        "count": 1
+      },
+      {
+        "f": 650,
+        "count": 1
+      },
+      {
+        "f": 700,
+        "count": 1
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "gone"
+      }
+    ]
+  },
+  {
+    "case": "multikill1",
+    "start_utc": "2026-12-31T05:30:06.6472719Z",
+    "last_event_utc": "2026-12-31T05:30:17.4135878Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x27163ec0",
+          "0x27181d10",
+          "0x27182418",
+          "0x27184fc0",
+          "0x27183aa8",
+          "0x271856c8"
+        ],
+        "count": 4
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x27ab3420",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 108,
+        "kill": true
+      },
+      {
+        "f": 109,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "clear"
+      }
+    ]
+  },
+  {
+    "case": "church1",
+    "start_utc": "2026-12-31T05:30:21.4698839Z",
+    "last_event_utc": "2026-12-31T05:30:32.6205861Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x27393ec0",
+          "0x273aebd8",
+          "0x273af9e8"
+        ],
+        "count": 1
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 93,
+        "state": "0x7f5180",
+        "temp": "0x27cf5130",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 250,
+        "state": "gone",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "gone"
+      }
+    ]
+  },
+  {
+    "case": "hero1",
+    "start_utc": "2026-12-31T05:30:36.7016775Z",
+    "last_event_utc": "2026-12-31T05:30:48.1935214Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x273723a8",
+          "0x27391608",
+          "0x27392418"
+        ],
+        "count": 1
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x27cc5a00",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 187,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "clear"
+      }
+    ]
+  },
+  {
+    "case": "multi3",
+    "start_utc": "2026-12-31T05:30:52.2943007Z",
+    "last_event_utc": "2026-12-31T05:31:03.1157649Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x273759d8",
+          "0x27390f00",
+          "0x27391608",
+          "0x27395dd0",
+          "0x273933a0",
+          "0x273956c8"
+        ],
+        "count": 4
+      },
+      {
+        "f": 60,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x27cd6660",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 148,
+        "state": "gone",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "gone"
+      }
+    ]
+  },
+  {
+    "case": "recovery",
+    "start_utc": "2026-12-31T05:32:39.7939458Z",
+    "last_event_utc": "2026-12-31T05:32:49.9579239Z",
+    "events": [
+      {
+        "kind": "loaded",
+        "f": 60,
+        "units": [
+          "0x27932cb0",
+          "0x27951608",
+          "0x27950f00"
+        ],
+        "count": 1
+      },
+      {
+        "f": 60,
+        "state": "0x7f5180",
+        "temp": "0x3e13c40",
+        "member": true,
+        "bound": false
+      },
+      {
+        "f": 61,
+        "alive": true,
+        "flag": 0,
+        "ref": "0x0"
+      },
+      {
+        "f": 61,
+        "state": "clear",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "f": 108,
+        "state": "0x7f5180",
+        "temp": "0x3e13c40",
+        "member": true,
+        "bound": true
+      },
+      {
+        "f": 265,
+        "state": "gone",
+        "temp": "0x0",
+        "member": false,
+        "bound": false
+      },
+      {
+        "kind": "done",
+        "f": 710,
+        "state": "gone"
+      }
+    ]
+  }
+]

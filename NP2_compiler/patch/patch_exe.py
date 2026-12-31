@@ -29,6 +29,7 @@ from . import cameo_change
 from . import only_show_cameo
 from . import building_unit_change
 from . import temporal_legionnaire_ie
+from . import temporal_target_guard
 from . import veteran_defenses
 from . import no_power_radar
 from . import aa_underground_target
@@ -59,6 +60,7 @@ PATCHES = {
     only_show_cameo.NAME: only_show_cameo,
     building_unit_change.NAME: building_unit_change,
     temporal_legionnaire_ie.NAME: temporal_legionnaire_ie,
+    temporal_target_guard.NAME: temporal_target_guard,
     veteran_defenses.NAME: veteran_defenses,
     no_power_radar.NAME: no_power_radar,
     aa_underground_target.NAME: aa_underground_target,
@@ -192,6 +194,7 @@ class PatchExe:
                 (only_show_cameo, 'OnlyShowCameo'),
                 (building_unit_change, 'Building unit change'),
                 (temporal_legionnaire_ie, 'Temporal Legionnaire IE'),
+                (temporal_target_guard, 'Temporal target guard'),
                 (veteran_defenses, 'Veteran defenses'),
                 (no_power_radar, 'NoPowerRadar'),
                 (move_sound_when_idle, 'MoveSoundWhenIdle'),

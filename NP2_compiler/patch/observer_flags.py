@@ -28,7 +28,7 @@ def build(base):
     for country, shape in FLAGS.items():
         x.label(country)
         x.emit(shape)
-    return x.build(b'WAW_OBSERVER_FLAGS_V1\0')
+    return x.build(b'WAW_OBSERVER_FLAGS_V2\0')
 
 
 _patch = HookPatch(NAME, b'.obsflag', SITES, {

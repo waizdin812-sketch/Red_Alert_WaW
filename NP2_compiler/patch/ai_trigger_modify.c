@@ -15,7 +15,7 @@ typedef struct {int id, seen, hp, hit, until, cooldown, teamid, rally;
  int jam_until;
  unsigned short jam_elapsed;
  B jam_orders,jam_mission;
- int airLockOnly;
+ int airLockOnly,airCheck,waveRetry,waveStamp,waveEnemy;
  int owner,previousTarget,avoidUntil,changedAt,pursuitStart,approachX,approachY;
  int kiteAfter,issuedAt,flankCount,flankStartX,flankStartY,flankStart;
  int routeAdvanced;
@@ -29,9 +29,15 @@ typedef struct {int id, seen, hp, hit, until, cooldown, teamid, rally;
  int contact,contactFrame,contactX,contactY,chaseReturn;
  int verified,verifiedUntil,nativeBefore,nativeUntil,nextGuardScan;
  int jamTargetId,jamDestinationId,jamDestinationCell;
- void *unit,*cell,*oldteam,*waypoint,*moveGoal,*jam_last_target,*jam_last_destination; } State;
+ void *unit,*cell,*oldteam,*waypoint,*moveGoal,*jam_last_target,*jam_last_destination;
+ int airFailures,airPause,airHelpUntil,homeTarget,homeUntil,priorGoal;
+ int marchX,marchY,marchHouse,marchNext,marchEnd,marchOld,marchMission;
+ int loadNext,fortMission,fortNext,marchArrived;
+} State;
 static State states[STATE_COUNT];
 static int previous_frame;
+extern "C" int defense_stats[8];
+int defense_stats[8]; // build requests by factory, boarding, approach, firing band
 extern "C" int stats[8];
 int stats[8]; /* checks, retreats, resumed, blocked, active, candidates, frame, magic */
 extern "C" int regroup_stats[8];
@@ -44,8 +50,8 @@ extern "C" int jam_stats[8];
 int jam_stats[8]; /* samples, triggered, restored, no route, active, order changes */
 extern "C" volatile int jam_enabled;
 volatile int jam_enabled=0;
-extern "C" int strategy_stats[32],order_stats[32],audit[24];
-int strategy_stats[32],order_stats[32],audit[24];
+extern "C" int strategy_stats[42],order_stats[32],audit[24];
+int strategy_stats[42],order_stats[32],audit[24];
 static void zeroBlock(void *p,int size) {
     volatile B *d=(volatile B*)p;
     for(int i=0;i<size;++i) d[i]=0;
@@ -62,6 +68,11 @@ static void* unit_type(void*u){return ((void*(__thiscall*)(void*))(*(U*)(*(U*)u+
 static int attachedVehicle(void *u) {
  return P(u,0)==(void*)0x7f5c70 && BYTE(u,0x418);
 }
+static int openCarrier(void *u){
+ if(!u)return 0;
+ void *t=unit_type(u);
+ return t && BYTE(t,0x5e4) && I(t,0x5e0)>0;
+}
 static int eligible(void*u,void*h) {
  void*t;int category;
  if(!u||(P(u,0)!=(void*)0x7f5c70&&P(u,0)!=(void*)0x7eb058)||!BYTE(u,0x90)||I(u,0x6c)<=0||P(u,0x21c)!=h)return 0;
@@ -69,6 +80,7 @@ static int eligible(void*u,void*h) {
  category=I(t,0x3bc);
  if(P(u,0)==(void*)0x7eb058||(category>=3&&category<=6))return 1;
  // Armed support vehicles and transports include FV (Category=Transport).
+ if(I(u,0x114)>0 && openCarrier(u))return 1;
  if(category==7||category==8){
   for(int i=0;i<2;i++){
    void*w=((void*(__thiscall*)(void*,int))(*(U*)(*(U*)u+0x3f8)))(u,i);
@@ -123,7 +135,7 @@ static int allowed(void*u,void*v,void*h){
  return hostile(h,v)&&((B(__thiscall*)(void*,int,int,int,void*,int*,int,void*))0x6f7ca0)
     (u,0xbc,-1,32768,v,&threat,-1,(B*)u+0x9c);
 }
-struct Shot { int slot,range,minrange,power,efficiency; };
+struct Shot { int slot,range,minrange,power,efficiency; void *shooter; };
 // A staged weapon has a ground/air pair for each stage. Inspect only
 // configured stages. Passenger weapons on an IFV are not firing stages.
 static int stageSlots(void *type) {
@@ -137,7 +149,7 @@ static int damageAgainst(void *gun, int armor, int raw) {
  if(!wh || (U)armor>=256 || (armor>10 && !P(wh,0x1fc)))return 0;
  return ((int(__fastcall*)(int,void*,int,int))0x489180)(raw,wh,armor,0);
 }
-static int shot(void*u,void*v,Shot*out){
+static int singleShot(void*u,void*v,Shot*out){
  int w=((int(__thiscall*)(void*,void*))VT(u,0x2e4))(u,v);
  if(w<0||w>=18)return 0;
  void*slot=((void*(__thiscall*)(void*,int))VT(u,0x3f8))(u,w);
@@ -166,7 +178,7 @@ static int shot(void*u,void*v,Shot*out){
   }
  }
  if(hit<=0)return 0;
- out->slot=w;
+ out->shooter=u;out->slot=w;
  out->efficiency=clamp(hit,1,1000000)*100/clamp(I(gun,0xa4),1,1000000);
  out->range=((int(__thiscall*)(void*,int))VT(u,0x168))(u,w);
  if(flying)out->range+=I(unit_type(u),0x68c);
@@ -176,13 +188,16 @@ static int shot(void*u,void*v,Shot*out){
  return out->range>0&&out->range<=32768;
 }
 static int fireError(void*u,void*v,Shot*out) {
+ u=out->shooter;
  return ((int(__thiscall*)(void*,void*,int,int))VT(u,0x3c0))(u,v,out->slot,1);
 }
 static int legalFire(int e) {
  return e>=0&&e!=1&&e!=5&&e!=6&&e!=9;
 }
+static int specialMission(void *u);
+#include "ai_strategy_fire.h"
 static int canattack(void*u,void*v,void*h,Shot*out){
- return allowed(u,v,h) && shot(u,v,out) && legalFire(fireError(u,v,out));
+ return hostile(h,v) && shot(u,v,out) && (out->shooter!=u || allowed(u,v,h)) && legalFire(fireError(u,v,out));
 }
 static int distance2(int x,int y,void*v){
  int dx=(x-I(v,0x9c))/16,dy=(y-I(v,0xa0))/16;
@@ -221,25 +236,38 @@ static int safer(void*u,void*h,int x,int y){
  return 1;
 }
 static void haltfire(void*u,void*v,State *s,int f){
- if (s->haltedId==I(v,0x10) && f<s->haltAfter) {
-  order_stats[4]++; return;
- }
- // Don't repeatedly stop a unit whose native order requires movement.
- int repeat=s->haltedId==I(v,0x10) && f-s->haltedAt<80;
- s->haltedId=I(v,0x10);s->haltedAt=f;s->haltAfter=f+(repeat?128:32);
+ // A fresh native move must not run through an established firing line.
+ // Debounce the costly Stop call, never the cancellation of renewed movement.
+ int repeat=s->haltedId==I(v,0x10) && f<s->haltAfter;
+ if(!repeat){s->haltedId=I(v,0x10);s->haltedAt=f;s->haltAfter=f+12;}
  if(P(u,0x5a4)){
   destination(u,0);
-  ((B(__thiscall*)(void*))VT(u,0x500))(u);
+  if(!repeat)((B(__thiscall*)(void*))VT(u,0x500))(u);
  }
  if(I(u,0xac)!=1)mission(u,1);
  if(P(u,0x2b4)!=v)target(u,v);
  kite_stats[1]++;
 }
-static int kite(void*u,void*h,State*s,int f){
- void*v=s->kiteuntil?byid(s->kiteid):P(u,0x2b4);
+// A weaponless hull drops its own target during native Attack. Its passengers
+// keep independent targets, so range control must also follow their contact.
+static void *passengerContact(void *u,void *h){
+ if(!I(u,0x114)||!openCarrier(u))return 0;
+ void *p=P(u,0x118),*best=0;
+ int value=0;
+ for(int i=0;p && i<clamp(I(u,0x114),0,64);i++,p=P(p,0x30)){
+    if(P(p,0x11c)!=u)break;
+    if(!BYTE(p,0x90)||I(p,0x6c)<=0)continue;
+    void *v=P(p,0x2b4);Shot g;
+    if(live(v)&&hostile(h,v)&&visible(v,h)&&singleShot(p,v,&g)&&
+       g.power>value && legalFire(fireError(p,v,&g))){value=g.power;best=v;}
+ }
+ return best;
+}
+static int kite(void*u,void*h,State*s,int f,void *focus=0){
+ void*v=s->kiteuntil?byid(s->kiteid):focus?focus:P(u,0x2b4);
  Shot own,enemy;
  int guarding=I(u,0xac)==5;
- if(!s->kiteuntil&&!guarding&&I(u,0xac)!=1&&I(u,0xac)!=15&&I(u,0xac)!=2)return 0;
+ if(!focus&&!s->kiteuntil&&!guarding&&I(u,0xac)!=1&&I(u,0xac)!=15&&I(u,0xac)!=2)return 0;
  if(!live(v)||!canattack(u,v,h,&own)){
   if(s->kiteuntil){s->kiteuntil=0;destination(u,0);mission(u,15);}
   return 0;
@@ -248,26 +276,30 @@ static int kite(void*u,void*h,State*s,int f){
  int r=shot(v,u,&enemy)?enemy.range:0;
  int x=I(u,0x9c),y=I(u,0xa0),d=distance2(x,y,v);
  int advantage=r>0&&own.range>r+64;
- int safe=advantage?r+clamp((own.range-r)/3,48,160):0;
+ // Leave roughly a cell of tolerance on long guns. Keep a distinct
+ // re-entry band so a stationary target cannot cause endless short moves.
+ int preferred=(air(v)||own.range>=8*256)?own.range*8/9:own.range*5/6;
+ int safe=advantage?clamp(preferred,r+32,own.range-32):0;
  // Approximate radial distance in integer leptons. Predict relative closing
  // over the next 12 frames, never projecting past the usable firing band.
  int ax=absn(x-I(v,0x9c)),ay=absn(y-I(v,0xa0));
  int radial=clamp(ax>ay?ax+ay*3/8:ay+ax*3/8,0,65535);
  int dt=(unsigned short)(f-s->lastSample),lead=0;
  if(advantage&&s->kiteid==I(v,0x10)&&dt>0&&dt<=12&&s->lastDistance>radial)
-  lead=clamp((s->lastDistance-radial)*12/dt,0,clamp(own.range-safe-128,0,640));
+  lead=clamp((s->lastDistance-radial)*12/dt,0,clamp(own.range-safe-64,0,640));
  s->kiteid=I(v,0x10);s->lastSample=(unsigned short)f;s->lastDistance=(unsigned short)radial;
  if(s->kiteuntil){
   if(P(u,0x2b4)&&P(u,0x2b4)!=v){
    s->kiteuntil=0;s->kiteAfter=f+96;return 0;
   }
-  int release=clamp(safe+lead+96,0,own.range-32);
+  int release=clamp(safe+lead,0,own.range-32);
   if(release<own.minrange+64)release=own.minrange+64;
-  if(f<s->kiteuntil&&d<radius2(release)&&P(u,0x5a4))return 1;
-  s->kiteuntil=0;s->kiteAfter=f+48;mission(u,1);target(u,v);destination(u,0);kite_stats[3]++;
+  int ready=I(own.shooter,0x2ec)>=0 && I(own.shooter,0x2f4)>0 && f-I(own.shooter,0x2ec)>=I(own.shooter,0x2f4) && f-I(own.shooter,0x2ec)-I(own.shooter,0x2f4)<64;
+  if(f<s->kiteuntil&&(!ready || d<radius2(own.minrange))&&d<radius2(release)&&P(u,0x5a4))return 1;
+  s->kiteuntil=0;s->kiteAfter=f+24;mission(u,1);target(u,v);destination(u,0);kite_stats[3]++;
  }
  kite_stats[0]++;
- int inRange=((B(__thiscall*)(void*,void*,int))VT(u,0x3a8))(u,v,own.slot);
+ int inRange=nativeRange(u,v,own);
  if(inRange){
   int id=I(v,0x10);
   if(s->verified!=id || (s->verifiedUntil && f>=s->verifiedUntil+48)) {
@@ -277,22 +309,50 @@ static int kite(void*u,void*h,State*s,int f){
  if(advantage)combat_stats[5]++;else combat_stats[6]++;
  // No running away from an enemy with equal or longer reach. Only make
  // room for a genuine minimum range or to restore a usable standoff band.
- if(f>=s->settleUntil && f>=s->kiteAfter && ((advantage&&d<radius2(safe+lead))||(own.minrange>0&&d<radius2(own.minrange)))){
+ // Give a newly acquired, unthreatened target a short firing window.
+ // Never cancel an ongoing salvo (CurrentBurstIndex).
+ if(inRange && s->aid==I(v,0x10))checkArrival(u,h,v,own,s,f);
+ // A slow hull may spend the first 36 frames braking and turning.
+ // Use the live rearm timer, not the nominal ROF or a fixed long retreat.
+ int elapsed=f-I(own.shooter,0x2ec);
+ int reload=elapsed>=0 && I(own.shooter,0x2ec)>=0?clamp(I(own.shooter,0x2f4)-elapsed,0,96):0;
+ // After a real shot reserve time to reacquire and fire. Otherwise
+ // short retreat cycles can keep resetting the turret throughout a duel.
+ int fireWindow=inRange && !reload && I(own.shooter,0x2f4)>0 && I(own.shooter,0x2ec)>=0 &&
+                elapsed>=0 && elapsed-I(own.shooter,0x2f4)<64;
+ int opening=reload==0 && (s->guardTarget!=I(v,0x10) || f-s->guardSince<12) && d>radius2(r+96);
+ if(f>=s->settleUntil && f>=s->kiteAfter && I(u,0x3b8)==0 && I(own.shooter,0x3b8)==0 && ((advantage&&!opening&&!fireWindow&&d<radius2(safe+lead))||(own.minrange>0&&d<radius2(own.minrange)))){
   int dx=x-I(v,0x9c),dy=y-I(v,0xa0);
   int scale=clamp(absn(dx)>absn(dy)?absn(dx):absn(dy),1,32768);
   if(!dx&&!dy){dx=1;scale=1;}
+  // Score the actual cell centers, including diagonal moves. Only check
+  // path safety for a candidate that would improve our firing position.
+  int ideal=radius2(own.range-96),best=2147483647;
+  void *choice=0;
   for(int i=0;i<9;i++){
-   int side=(i%3==0?0:(i%3==1?256:-256)),step=lead>=256?768-(i/3)*256:256+(i/3)*256;
+   int side=(i%3==0?0:(i%3==1?256:-256)),step=768-(i/3)*256;
    int cx=x+(dx*step-dy*side)/scale,cy=y+(dy*step+dx*side)/scale;
-   int next=distance2(cx,cy,v);
-   if(next<=d||next>radius2(own.range-16))continue;
+   cx=(cx&~255)+128;cy=(cy&~255)+128;
+   int next=distance2(cx,cy,v),score=absn(next-ideal)+(side?128:0);
+   if(next<=d||next>radius2(own.range-32)||score>=best)continue;
    void*c=cellat(cx,cy,I(u,0xa4));
    if(!pass(u,c)||!safer(u,h,cx,cy))continue;
+   choice=c;best=score;
+  }
+  if(choice){
    if(lead&&d>=radius2(safe))combat_stats[8]++;
-   s->kiteuntil=f+36;target(u,0);mission(u,2);destination(u,c);
+   s->kiteuntil=f+clamp(reload-4,36,84);target(u,0);mission(u,2);destination(u,choice);
    kite_stats[2]++;return 1;
   }
   s->kiteAfter=f+12;kite_stats[4]++;
+ }
+ if(inRange && own.shooter!=u){
+  Shot hull;
+  if(!singleShot(u,v,&hull) || !nativeRange(u,v,hull)){
+   if(P(u,0x5a4))destination(u,0);
+   if(I(u,0xac)!=5)mission(u,5);
+   return 1;
+  }
  }
  if(!guarding&&inRange){
   if(P(u,0x5a4)||I(u,0xac)!=1||P(u,0x2b4)!=v)haltfire(u,v,s,f);
@@ -408,9 +468,7 @@ static void *learnedTurn(void *u,void *h,void *goal,int f) {
     }
     return best;
 }
-static int nativeRange(void *u,void *v,Shot &a) {
-    return ((B(__thiscall*)(void*,void*,int))VT(u,0x3a8))(u,v,a.slot)!=0;
-}
+
 // All locks use game frames. A shot must be allowed to complete even
 // if the team assigns a slightly different focus while its gun rotates.
 // The previous ID outlives a transient clear, but never holds a dead target.
@@ -469,13 +527,13 @@ static int protectLock(void *u,void *h,State *s,void *old,void *next,int f,int r
                      ((oldID==s->tactical || oldID==s->aid) && f<s->issuedAt+64);
     if (!protectedNow && !reversal) return 0;
     Shot a,b;
-    if (!allowed(u,old,h) || !shot(u,old,&a)) return 0;
+    if (!hostile(h,old) || !shot(u,old,&a) || (a.shooter==u && !allowed(u,old,h))) return 0;
     int error=fireError(u,old,&a);
     if (!legalFire(error)) {
         // A temporarily empty magazine affects every target of this gun.
         // Never force an attack on a blocked gun. Reject the switch only
         // when the proposed replacement is blocked in the same way.
-        if ((error==1 || error==6) && shot(u,next,&b) && b.slot==a.slot) {
+        if ((error==1 || error==6) && shot(u,next,&b) && b.shooter==a.shooter && b.slot==a.slot) {
             if (fireError(u,next,&b)==error ||
                 (reacquire && f-s->guardLast<=16 && nativeRange(u,old,a) &&
                  !nativeRange(u,next,b))) {
@@ -688,6 +746,125 @@ static int overextended(void *u,void *h,State *s,void *v,int inRange,Shot &gun,i
     order_stats[14]++;
     return 1;
 }
+// A ground firing lock must not trap a vehicle under a jumpjet. This
+// check also runs on guards without a strategic target or destination.
+// Dispatch one free, nearby AA guard. Do not pull a team or a busy
+// defender off its task. Multiple callers can share an existing response.
+static void requestAA(void *u,void *h,void *enemy,int f) {
+    void *best=0;
+    int score=2147483647;
+    Neighbors area(I(u,0x9c),I(u,0xa0),16*256);
+    while(void *v=area.take()){
+        if(v==u || !eligible(v,h) || air(v) || attachedVehicle(v) ||
+           P(v,0x11c) || P(v,0x2e4) || specialMission(v) ||
+           distance2(I(u,0x9c),I(u,0xa0),v)>radius2(16*256))continue;
+        Shot aa;
+        if(!canattack(v,enemy,h,&aa))continue;
+        int d=distance2(I(v,0x9c),I(v,0xa0),enemy);
+        if(d>radius2(aa.range+8*256) || d<radius2(aa.minrange))continue;
+        if(P(v,0x2b4)==enemy)return;
+        if(P(v,0x5d4) || P(v,0x2b4) || P(v,0x5a4) ||
+           (I(v,0xac)!=5 && I(v,0xac)!=11))continue;
+        State *a=state(v,f,0);
+        if(a && (a->aid || a->tactical || a->until || a->jam_until ||
+            a->kiteuntil || a->returnUntil || a->resetUntil || f<a->airHelpUntil))continue;
+        if(d<score){best=v;score=d;}
+    }
+    if(!best)return;
+    State *a=state(best,f,1);
+    if(!a)return;
+    a->airHelpUntil=f+180;
+    mission(best,1);target(best,enemy);
+    strategy_stats[41]++;
+}
+static int evadeAir(void *u,void *h,State *s,int f) {
+    int m=I(u,0xac), escaping=s->tactical==-3;
+    if (m!=1 && m!=2 && m!=5 && m!=11 && m!=15 && m!=29) {
+        if (escaping) yieldNative(s,f);
+        return 0;
+    }
+    if (s->until || s->jam_until || s->returnUntil || s->resetUntil ||
+        P(u,0x11c) || P(u,0x2e4) || air(u)) return 0;
+    if (f<s->airPause || f<s->airCheck) return escaping;
+    s->airCheck=f+16;
+    int x=I(u,0x9c),y=I(u,0xa0),n=0;
+    void *threats[8];int ranges[8];
+    Neighbors area(x,y,14*256);
+    while (void *v=area.take()) {
+        if (v==u || P(v,0x21c)==h) continue;
+        int k=kindOf(v);
+        if ((k!=1 && k!=2 && k!=15) || !air(v) || !hostile(h,v) || !visible(v,h)) continue;
+        Shot their,ours;
+        int d=distance2(x,y,v);
+        if (d>radius2(14*256) || !shot(v,u,&their) ||
+            d>radius2(their.range+64) || d<radius2(their.minrange)) continue;
+        // Don't treat a reloading AA gun as unable to fight.
+        if (shot(u,v,&ours)) continue;
+        threats[n]=v;ranges[n]=their.range;
+        if (++n==8) break;
+    }
+    if (!n) {
+        s->airFailures=0;
+        if (!escaping) return 0;
+        restoreNative(u,h,s,f,32);
+        strategy_stats[31]++;
+        return 1;
+    }
+    // Count a completed attempt, never a native order interruption.
+    // The threat can change while the vehicle is trapped in the same group.
+    if(escaping && f<s->tactuntil)return 1;
+    if(escaping){
+        if(++s->airFailures>=3){
+            s->airFailures=0;s->airPause=f+450;
+            if(escaping)restoreNative(u,h,s,f,48);
+            requestAA(u,h,threats[0],f);
+            strategy_stats[40]++;
+            return 1;
+        }
+    }
+    static const int dx[]={1,1,0,-1,-1,-1,0,1},dy[]={0,1,1,1,0,-1,-1,-1};
+    int best=-2147483647;
+    void *choice=0;
+    for(int step=4;step>=2;step-=2) for(int j=0;j<8;j++) {
+        int i=(j+s->id)&7;
+        int cx=x+dx[i]*step*256,cy=y+dy[i]*step*256;
+        int worst=2147483647,gain=0;
+        for(int a=0;a<n;a++){
+            int d=distance2(cx,cy,threats[a]);
+            int margin=d-radius2(ranges[a]+128);
+            if(margin<worst)worst=margin;
+            gain+=clamp(d-distance2(x,y,threats[a]),-32768,32768);
+        }
+        if(gain<=0)continue;
+        int quality=clamp(worst,-65536,512)+gain/8;
+        if (quality<=best)continue;
+        void *c=cellat(cx,cy,I(u,0xa4));
+        if(!pass(u,c) || !safer(u,h,cx,cy))continue;
+        choice=c;best=quality;
+    }
+    if (!choice) {
+        s->airCheck=f+32;
+        if(escaping)restoreNative(u,h,s,f,32);
+        if(++s->airFailures>=3){
+            s->airFailures=0;s->airPause=f+450;
+            requestAA(u,h,threats[0],f);
+            strategy_stats[40]++;
+        }
+        return 0;
+    }
+    if (!s->tactical) {
+        void *v=P(u,0x2b4), *d=P(u,0x5a4);
+        s->pursuit=live(v)?I(v,0x10):s->aid;
+        s->moveGoal=!s->pursuit && d && kindOf(d)==11?d:0;
+    }
+    s->kiteuntil=0;
+    s->avoided=I(threats[0],0x10);
+    s->retry=f+96;
+    detour(u,s,choice,f,0);
+    s->tactical=-3;s->tactuntil=f+48;
+    strategy_stats[30]++;
+    return 1;
+}
 static int tactical(void *u,void *h,State *s,int f) {
     int m=I(u,0xac);
     void *old=P(u,0x2b4),*goal=0,*lock=0;
@@ -772,7 +949,7 @@ static int tactical(void *u,void *h,State *s,int f) {
         if (!goal && !lock && !armed) continue;
         if (armed && count<32) guards[count++]=v;
         int usable=canattack(u,v,h,&a);
-        if (armed && !usable && goal && (ahead || close) &&
+        if (armed && !usable && (!flying || f>=s->airPause) && goal && (ahead || close) &&
             d<closest && !(s->avoided==I(v,0x10) && f<s->retry)) {
             closest=d; dangerous=v;reach=r;
         }
@@ -982,22 +1159,114 @@ static int progress(void *u,void *h,State *s,int f) {
     else {mission(u,2);destination(u,d);}
     order_stats[10]++;return 1;
 }
+// The ordinary target scan has a 128-cell radius. Here the target
+// is already known and visible. Retain weapon, armor and fire checks.
+static int defenseShot(void *u,void *v,void *h,Shot *g){
+ return hostile(h,v) && visible(v,h) && shot(u,v,g) && legalFire(fireError(u,v,g));
+}
+#include "ai_strategy_relief.h"
+// Issue a defensive attack directly to each capable unit. Team membership
+// stays intact so its native script can resume when the alert expires.
+static int recall(void *u,void *h,Plan *p,State *s,int f){
+ int m=I(u,0xac);
+ if(s->homeTarget && (!crisis(p,f) || !p->alarm)){
+    void *old=byid(s->priorGoal);
+    int was=s->homeTarget,prior=s->fortMission;s->fortMission=0;
+    s->priorGoal=s->homeTarget=s->homeUntil=0;
+    void *current=P(u,0x2b4);
+    if((m==1 || m==5 || m==15 || (m==2 && prior)) && (!live(current) || I(current,0x10)==was)){
+       Shot g;
+       if(old && defenseShot(u,old,h,&g)){
+           mission(u,1);target(u,old);destination(u,old);return 1;
+       }
+       if(prior){
+           target(u,0);destination(u,0);mission(u,prior==11?11:P(u,0x5d4)?15:5);
+           s->fortMission=0;return 1;
+       }
+       if(P(u,0x5d4)){target(u,0);destination(u,0);mission(u,15);return 1;}
+    }
+ }
+ if(!crisis(p,f) || s->until || P(u,0x11c) || P(u,0x2e4) ||
+    (m!=1 && m!=2 && m!=5 && m!=11 && m!=15 && m!=21 && m!=29))return 0;
+ void *goal=0;
+ Shot gun;
+ for(int j=-1;j<3;j++){
+    int id=j<0?p->alarm:p->threats[j];
+    if(!id || (j>=0 && id==p->alarm))continue;
+    void *v=byid(id);
+    if(v && distance2(p->lossX,p->lossY,v)<=radius2(24*256) &&
+       defenseShot(u,v,h,&gun)){goal=v;break;}
+ }
+ if(!goal)return 0;
+ if(s->kiteuntil && s->kiteid==I(goal,0x10) && !s->airLockOnly){
+    kite(u,h,s,f);return 1;
+ }
+ s->aid=s->returnUntil=s->waveEnemy=s->jam_until=s->resetUntil=s->airHelpUntil=0;
+ if(s->tactical)yieldNative(s,f);
+ if(!s->homeTarget && live(P(u,0x2b4)) && P(u,0x2b4)!=goal &&
+    distance2(p->lossX,p->lossY,P(u,0x2b4))>radius2(24*256))
+    s->priorGoal=I(P(u,0x2b4),0x10);
+ s->homeTarget=I(goal,0x10);s->homeUntil=f+6;
+ if(gun.shooter!=u){
+    if(!s->fortMission)s->fortMission=m;
+    if(enterRange(u,goal,s,gun,f) || kite(u,h,s,f,goal))return 1;
+ }
+ if(P(u,0x2b4)!=goal || (m!=1 && m!=21)){
+    s->kiteuntil=0;
+    mission(u,1);target(u,goal);
+    if(!nativeRange(u,goal,gun))
+       destination(u,goal);
+    else if(P(u,0x5a4))destination(u,0);
+    strategy_stats[12]++;
+ }else if(!s->airLockOnly)kite(u,h,s,f);
+ return 1;
+}
 extern "C" void __cdecl tick(void*u){
  int f=*(int*)0xa8ed84,i,healthy=0,near=0,retiring=0,maxhp,dx,dy,scale,xyz[3],cx,cy,k;void*h,*enemy,*cover=0,*cell=0;State*s;
  if(!gameModeAI())return;
  h=P(u,0x21c);if(!computer(h)||(P(u,0)!=(void*)0x7f5c70&&P(u,0)!=(void*)0x7eb058)||!BYTE(u,0x90)||BYTE(u,0x81)||I(u,0x6c)<=0)return;
  syncFrame(f);
  if(attachedVehicle(u))return;
+ if(P(u,0)==(void*)0x7f5c70 && !I(u,0x114) && !((f+I(u,0x10))%4) && openCarrier(u) && !BYTE(unit_type(u),0xcce)){
+    Plan *p=planFor(h);
+    if(crisis(p,f)>=2 && !specialMission(u)){
+        makeIndex(f);s=state(u,f);
+        if(indexed && s){review(p,h,f);if(fillCarrier(u,h,p,s,f))return;}
+    }
+ }
  if(!eligible(u,h)){
+  // Naval transports share weapon evaluation but never get land routes.
+  if(P(u,0)==(void*)0x7f5c70 && I(u,0x114)>0 && openCarrier(u) &&
+     BYTE(unit_type(u),0xcce) && !specialMission(u) && mobilizable(u)){
+    if((f+I(u,0x10))%4)return;
+    s=state(u,f);if(!s)return;
+    void *goal=P(u,0x2b4);
+    if(!goal)goal=passengerContact(u,h);
+    if(goal || s->kiteuntil){
+        makeIndex(f);
+        if(indexed)kite(u,h,s,f,goal);
+    }
+    return;
+  }
   // An AirPower Jumpjet (e.g. a Kirov) is a UnitClass, but not a
-  // ground combatant. Observe its attack lock only. Never apply ground
-  // movement, retreat or reserve orders to a flying unit.
+  // ground combatant. Allow emergency defense without ground maneuvers.
   int m=I(u,0xac);
-  if(P(u,0)!=(void*)0x7f5c70 || (m!=1 && m!=15) || !P(u,0x2b4))return;
+  if(P(u,0)!=(void*)0x7f5c70)return;
+  Plan *p=planFor(h);
+  s=state(u,f,0);
+  int emergency=crisis(p,f) || (s && s->homeTarget);
+  if(!emergency && ((m!=1 && m!=15) || !P(u,0x2b4)))return;
   void *type=unit_type(u);
   if(!type || I(type,0x3bc)!=9 || BYTE(type,0xcce) || !air(u) || specialMission(u))return;
   s=state(u,f);
-  if(s){s->airLockOnly=1;observeLock(s,u,P(u,0x2b4),f);}
+  if(s){
+    s->airLockOnly=1;
+    if(emergency && !((f+s->id)%4)){
+       makeIndex(f);
+       if(indexed){review(p,h,f);if(recall(u,h,p,s,f))return;}
+    }
+    if(P(u,0x2b4))observeLock(s,u,P(u,0x2b4),f);
+  }
   return;
  }
  if(specialMission(u)){combat_stats[11]++;return;}
@@ -1010,6 +1279,27 @@ extern "C" void __cdecl tick(void*u){
  if(!indexed)return;
  Plan *p=planFor(h);
  review(p,h,f);
+ if((s->loadNext>f && P(u,0)==(void*)0x7eb058 && P(u,0x5a4)) || I(u,0xac)==7)return;
+ if(march(u,h,p,s,f))return;
+ if(recall(u,h,p,s,f))return;
+ if(evadeAir(u,h,s,f))return;
+ // Range control precedes march, reinforcement and regroup commands.
+ // A halt still permits target evaluation (especially nearby air threats).
+ int wounded=I(u,0x6c)*100<=I(unit_type(u),0xa0)*40&&f-s->hit<=45;
+ void *contact=P(u,0x2b4);
+ if(!contact && !s->until && !s->tactical && !s->aid && !s->returnUntil &&
+    !s->jam_until && !s->resetUntil && !s->kiteuntil && mobilizable(u)){
+    void *passengerGoal=passengerContact(u,h);
+    if(passengerGoal && kite(u,h,s,f,passengerGoal))return;
+ }
+ int holding=0;
+ if(s->kiteuntil || (contact && !s->until && !s->jam_until && !s->resetUntil &&
+    !s->returnUntil && s->tactical>=0 && (!wounded||s->tactical>0||s->aid))){
+    holding=kite(u,h,s,f);
+    if(s->kiteuntil)return;
+ }
+ if(f<s->airHelpUntil && live(P(u,0x2b4)) && air(P(u,0x2b4)) &&
+    hostile(h,P(u,0x2b4)))return;
  if(!s->resetUntil && !s->aid && !s->returnUntil && !s->until &&
     !s->kiteuntil && s->tactical>=0 && unjam(u,h,s,f))return;
  if(s->until>f){
@@ -1029,13 +1319,14 @@ extern "C" void __cdecl tick(void*u){
  if(s->until){s->until=0;s->cooldown=f+450;destination(u,0);target(u,0);mission(u,5);
   if(s->teamid){int tc=*(int*)0x8b40f8;void**td=*(void***)0x8b40ec;if(tc>0&&tc<4096)for(i=0;i<tc;i++){void*t=td[i];if(t==s->oldteam&&I(t,0x10)==s->teamid&&P(t,0x2c)==h){((int(__thiscall*)(void*,void*,int))0x6ea500)(t,u,1);break;}}s->teamid=0;}
   mission(u,15);if(s->rally){regroup_stats[4]++;s->rally=0;s->cooldown=f+180;}else stats[2]++;return;}
+ if(!holding && waveOrder(u,h,p,s,f))return;
  if(progress(u,h,s,f))return;
  if(assist(u,h,p,s,f))return;
- if(!s->aid&&!s->kiteuntil&&!s->tactical&&regroup(u,h,s,f))return;
+ if(!holding&&!s->aid&&!s->kiteuntil&&!s->tactical&&regroup(u,h,s,f))return;
  /* Wounded units may finish an existing engagement or defend a detour. */
- int wounded=I(u,0x6c)*100<=I(unit_type(u),0xa0)*40&&f-s->hit<=45;
  if(!s->aid&&!s->kiteuntil&&(!wounded||s->tactical<0)&&tactical(u,h,s,f))return;
- if((!wounded||s->kiteuntil||s->tactical>0)&&kite(u,h,s,f))return;
+ if(holding)return;
+ if(P(u,0x2b4)!=contact && (!wounded||s->tactical>0)&&kite(u,h,s,f))return;
  maxhp=I(unit_type(u),0xa0);
  if(I(u,0x6c)*100>maxhp*40||f-s->hit>45||f<s->cooldown||s->aid)return;
  if(I(u,0xac)!=1&&I(u,0xac)!=15&&I(u,0xac)!=2)return;
@@ -1067,12 +1358,16 @@ extern "C" void __cdecl tick(void*u){
 // destination, then reinstates its focus. Waiting until SetTarget would
 // lose the flank waypoint before we could recognize this duplicate order.
 extern "C" int __cdecl keepRoute(void *u,void *team) {
-    if (!gameModeAI() || !u || attachedVehicle(u) || !team || !P(u,0x5a4) || P(u,0x2b4) ||
+    if (!gameModeAI() || !u || attachedVehicle(u) || !team ||
         P(u,0x5d4)!=team || !P(team,0x40) || !alive(u)) return 0;
     if (P(u,0)!=(void*)0x7f5c70 && P(u,0)!=(void*)0x7eb058) return 0;
     int f=*(int*)0xa8ed84;
     State *s=state(u,f,0);
-    if (!s || s->tactical>=0 || f>=s->tactuntil || f<s->seen ||
+    if(s && f>=s->seen && f-s->seen<=4 && computer(P(u,0x21c)) &&
+       ((s->marchHouse && f<s->marchEnd) || (s->fortMission && f<s->homeUntil)))return 1;
+    if(s && f>=s->seen && f<s->homeUntil && live(P(u,0x2b4)) &&
+       I(P(u,0x2b4),0x10)==s->homeTarget && computer(P(u,0x21c)))return 1;
+    if (!P(u,0x5a4) || P(u,0x2b4) || !s || s->tactical>=0 || f>=s->tactuntil || f<s->seen ||
         f-s->seen>4 || !s->waypoint || !s->pursuit) return 0;
     if (I(u,0xac)!=2 && I(u,0xb4)!=2) return 0;
     void *h=P(u,0x21c), *goal=P(team,0x40);
@@ -1123,6 +1418,10 @@ extern "C" int __cdecl keepTarget(void *u,void *next,int infantry) {
     int f=*(int*)0xa8ed84;
     State *s=state(u,f,0);
     if (!s || s->seen>f || f-s->seen>4) return 0;
+    if(s->marchHouse && !s->marchArrived && f<s->marchEnd && live(next) && hostile(h,next))return 1;
+    if(f<s->homeUntil && live(old) && I(old,0x10)==s->homeTarget &&
+       live(next) && hostile(h,next))return 1;
+    if (s->tactical==-3 && f<s->tactuntil && live(next) && hostile(h,next))return 1;
     if (s->airLockOnly && ((m!=1 && m!=15) || !air(u))) return 0;
     // Retaliation bypasses the ordinary passive-house autofire filter.
     // Keep an active team's viable enemy instead of bouncing between it
